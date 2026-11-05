@@ -53,23 +53,35 @@ const prepareBulkData: PrepareBulkData = async (
 
     let coreForDeletions = core;
 
-    const pairedPreviouseEntities = previousEntities.reduce<Array<any>>(
-      (prev, previousEntity, i) => {
+    const pairEntities = (entities: Array<any>) =>
+      entities.reduce<Array<any>>((prev, entity, i) => {
         if (!(i % 2)) {
-          prev.push([previousEntity]);
+          prev.push([entity]);
         } else {
-          prev[prev.length - 1].push(previousEntity);
+          prev[prev.length - 1].push(entity);
         }
         return prev;
-      },
-      [],
-    );
+      }, []);
 
-    pairedPreviouseEntities.forEach(([previousEntity, data]: [any, any]) => {
+    const pairedPreviouseEntities = pairEntities(previousEntities);
+
+    const pairedStoredEntities = pairEntities(mains);
+
+    // as in "updateEntity": the input data tells which duplex fields change ("{ connect: null }"
+    // of a cleared field too), and the previous target as Mongo stores it gives the ids that
+    // processDeleteData pulls from the opposite side; the data of fromMongoToGqlDataArg has
+    // "{ connect: ids }" there instead of the ids
+    pairedPreviouseEntities.forEach(([, data]: [any, any], i) => {
+      const [storedPreviousEntity] = pairedStoredEntities[i];
+
       coreForDeletions =
         Object.keys(duplexFieldsProjection).length > 0
           ? processDeleteData(
-              processDeleteDataPrepareArgs(data, previousEntity, entityConfig),
+              processDeleteDataPrepareArgs(
+                { ...data, ...additionalDataArr[i] },
+                storedPreviousEntity,
+                entityConfig,
+              ),
               coreForDeletions,
               entityConfig,
             )

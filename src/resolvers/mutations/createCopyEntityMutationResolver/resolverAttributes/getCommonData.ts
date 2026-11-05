@@ -6,6 +6,7 @@ import type {
 } from '../../../../tsTypes';
 
 import createMongooseModel from '../../../../mongooseModels/createMongooseModel';
+import composeFieldsObject from '../../../../utils/composeFieldsObject';
 import getMatchingFields from '../../../../utils/getMatchingFields';
 import getOppositeFields from '../../../../utils/getOppositeFields';
 import fromMongoToGqlDataArg from '../../../types/fromMongoToGqlDataArg';
@@ -13,6 +14,7 @@ import getInputAndOutputFilters from '../../../utils/getInputAndOutputFilters';
 import mergeWhereAndFilter from '../../../utils/mergeWhereAndFilter';
 import composeWhereInput from '../../../utils/mergeWhereAndFilter/composeWhereInput';
 import checkData from '../../checkData';
+import composeCopiedFieldValue from '../../composeCopiedFieldValue';
 
 const getCommonData = async (
   resolverCreatorArg: ResolverCreatorArg,
@@ -156,14 +158,20 @@ const getCommonData = async (
     }
   }
 
+  const { fieldsObject } = composeFieldsObject(entityConfig);
+
   const { rawData, rawData2 } = matchingFields.reduce(
     (prev, matchingField) => {
-      prev.rawData[matchingField] =
-        entity[matchingField] === undefined ? null : entity[matchingField];
+      prev.rawData[matchingField] = composeCopiedFieldValue(
+        entity[matchingField],
+        fieldsObject[matchingField],
+      );
 
       if (entity2) {
-        prev.rawData2[matchingField] =
-          entity2[matchingField] === undefined ? null : entity2[matchingField];
+        prev.rawData2[matchingField] = composeCopiedFieldValue(
+          entity2[matchingField],
+          fieldsObject[matchingField],
+        );
       }
       return prev;
     },
