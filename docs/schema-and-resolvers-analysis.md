@@ -222,7 +222,7 @@ Runtime decorator chain ([resolver-decorators.md](./resolver-decorators.md)): `r
 | DD4 | `node(id: ID!): Node` has no `token` argument (Relay compiler requires exactly this signature: `Invalid use of @refetchable … has a node(id: ID): Node field`), so `node` takes authentication from `context` (cookies / headers) only. |
 | DD5 | Calculated fields with `calculatedType: 'virtualFields'` are not in `XWherePayloadInput`: events are not filtered by them. |
 | DD6 | Custom subscriptions are not supported: `custom.Subscription` in `generalConfig` throws `Custom subscriptions are not supported: remove "Subscription" from "custom" of generalConfig!`; only standard and representation subscriptions exist. |
-| DD7 | Frozen filter fields are in `XCreateInput` (`freeze` forbids only changes). Array fields are changed by `updateX` with the whole new array. |
+| DD7 | Frozen filter fields are in `XCreateInput` (`freeze` forbids only changes). `freeze` is enforced only by the schema (the field is absent from `XUpdateInput`): the resolvers and `workOutMutations` do not check it ([limitations.md](limitations.md) LM53). Array fields are changed by `updateX` with the whole new array. `null` of a scalar in `data` is not written on create (the `default` applies) and is `$unset` on update (LM52 there). |
 | DD8 | In `XWhereOneInput`, `XWhereByUniqueInput` and `XWhereCompoundOneInput` a unique text field has type `String`. |
 | DD9 | `composeAllEntityConfigs` throws a `TypeError` if `configName` of a relational/duplex field does not point to a tangible entity or `oppositeName` of the opposite field does not point back to the field. |
 | DD10 | `copyXWithChildren` / `copyManyXsWithChildren` have no `data`: they copy the tree of children (§10). |

@@ -54,16 +54,18 @@ Field options that matter already for plain data:
 
 | Option | Effect |
 |---|---|
-| `required: true` | non-null in the GraphQL type and in `…CreateInput` ✅ |
+| `required: true` | non-null in the GraphQL type and in `…CreateInput` ✅; in `…UpdateInput` it is nullable, but `null` for it fails (`Try unset required field`) ✅ |
 | `unique: true` | unique Mongo index; the field appears in `…WhereOneInput` (fetch / update / delete a single entity by it) ✅ |
 | `index: true` | Mongo index; the field appears in `…WhereInput` (filters) and in `…SortEnum` ✅ |
 | `wildcardIndex: true` | the field is put into one common wildcard index of the collection instead of an own index; it appears in `…WhereInput` but not in `…SortEnum` ([wildcard-index.md](../wildcard-index.md)) ✅; `x_exists: false`, `x: null`, `x_ne`, `x_nin` and the reverse filter `<oppositeName>_` of a relational field don't use it (WI14, WI15); a field that must have `index: true` gets no `wildcardIndex` (WI5) |
 | `default` | value used when the field is absent on create |
 | `array: true` | list field; for arrays `nullable: true` allows `null` instead of `[]` |
 | `weight` (`textFields`) | includes the field into the text index with this weight ([below](#full-text-search-weight)) |
-| `freeze: true` | the field can be set on create but not changed by update |
+| `freeze: true` | the field can be set on create but not changed by update: it is absent from `…UpdateInput`; only the schema enforces it, the resolvers called from server code and `workOutMutations` still change the field ([limitations.md](../limitations.md) LM53) ✅ |
 
 > **Main rule:** you can filter and sort only by fields with `index: true` (or `unique: true` / `wildcardIndex: true` for filtering only). Without an index the field is still stored and returned, but it is absent from `where` and `sort` ✅. So mark as `index: true` every field you plan to filter or sort by.
+
+> **`null` in `data`:** `createX` does not write a scalar field with `null` (the document has no such key, or gets the `default` of the field), `updateX` removes the field (`$unset`), so a scalar never gets `null` from the mutations ✅. For a `unique` field without `required` send `null`, not `""`, and give it no `default`: the sparse index skips only absent fields, and a second `""` (or a second default) fails with a duplicate key ✅ ([limitations.md](../limitations.md) LM14, LM52; geospatial fields and other kinds are there too).
 
 #### Full-text search: `weight`
 

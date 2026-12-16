@@ -43,7 +43,7 @@ const generalConfig: GeneralConfig = {
 | `allow` | per entity, the actions of the representation, by general names (`entity`, `entities`, `childEntities`, `updateEntity`, …, part 5). An entity absent from `allow` is not in the representation |
 | `excludeFields` / `includeFields` | drop the listed fields / keep only the listed ones |
 | `addFields` | extra fields as in a simplified entity config (scalar, enum, embedded, calculated, …; relational, duplex and filter fields are forbidden) |
-| `freezedFields` / `unfreezedFields` | set / remove `freeze` for the listed fields (frozen fields are not in `…UpdateInput`) |
+| `freezedFields` / `unfreezedFields` | set / remove `freeze` for the listed fields (frozen fields are not in `…UpdateInput`; the resolvers do not check `freeze`, so an own resolver that passes client data on must drop such fields itself, [limitations.md](../limitations.md) LM53) |
 | `interfaces` | GraphQL interfaces of the representation types (part 4) |
 | `involvedOutputRepresentationKeys` | per entity, another representation whose type the actions **return**: the arguments stay in this representation (see below) |
 
